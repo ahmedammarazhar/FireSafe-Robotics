@@ -1,6 +1,6 @@
 # FireSafe Robotics: Arduino-Based Fire-Suppression Prototype
 
-> **Project status: In development.** This repository documents the Arduino control code and the current wiring reference for a low-cost robotic fire-suppression prototype. It does not claim that the complete system has been fully integrated, tested, or validated.
+> **Project status: In development.** This repository documents the Arduino control code and the current wiring reference for a low-cost robotic fire-suppression prototype.
 
 ## Overview
 
@@ -50,14 +50,14 @@ This is the behaviour programmed in the current sketch. It should not be interpr
 
 ## Repository contents
 
-- `FireFighting.ino` — Arduino sketch.
-- `pin-diagram.webp` — wiring reference image.
+- `prototype-program.ino` — Arduino sketch.
+- `wiring-diagram.webp` — wiring reference image.
 - `README.md` — project overview, pin assignments, and current implementation notes.
 
 ## Uploading the sketch
 
 1. Install the Arduino IDE.
-2. Open `FireFighting.ino`.
+2. Open `prototype-program.ino`.
 3. Select **Arduino Uno** under **Tools → Board**.
 4. Select the correct serial/COM port under **Tools → Port**.
 5. Verify the sketch and resolve any compilation errors.
@@ -87,4 +87,5 @@ The related research project, **“Design and Experimental Evaluation of a Low-C
 
 ## Author
 
-Add your name, school/organisation (if appropriate), and contact or portfolio link here.
+Ahmed Ammar Azhar, ahmedammarazhar@gmail.com
+
