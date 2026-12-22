@@ -1,91 +1,47 @@
-# FireSafe Robotics: Arduino-Based Fire-Suppression Prototype
+FireSafe Robotics
 
-> **Project status: In development.** This repository documents the Arduino control code and the current wiring reference for a low-cost robotic fire-suppression prototype.
+Status: Active Prototype (Hardware & Control Validation)
+FireSafe Robotics is an affordable, mobile fire-response prototype built on an Arduino Uno. It scans an area for heat signatures, advances toward the source, and triggers a water pump using non-blocking embedded control logic.
 
-## Overview
+Motivation
 
-FireSafe Robotics is a prototype concept exploring a low-cost mobile platform that can detect a flame and activate a water pump. The current Arduino sketch uses a flame sensor as an input and controls a motor driver, a servo motor, and a relay module.
+Many residential and commercial structures in Pakistan lack automated fire-suppression hardware due to high installation costs. This project investigates whether a low-cost, modular robotic platform can provide early localized suppression in existing buildings.
 
-The broader motivation is to explore whether an affordable robotic system could support fire-response applications in existing infrastructure. The prototype and its research are still in progress.
+System Architecture
 
-## Current documented hardware
+The firmware (prototype-program.ino) runs a non-blocking finite state machine driven by millis() timing rather than blocking delay() loops, allowing continuous sensor sampling throughout operation:
+1. IDLE (Scanning): Sweeps a servo between 60° and 120° every 30 ms while polling the analog flame sensor on A0.
+2. MOVING (Approach): Triggers when the sensor reading drops below FLAME_THRESHOLD (400), holding the detection angle and driving forward for 1000 ms.
+3. SPRAYING (Suppression): Halts the chassis and switches the active-LOW relay on D7 to run the DC pump for 3000 ms.
+4. WAITING_FOR_CLEAR (Hysteresis Lockout): Cuts pump power and waits until the reading rises above CLEAR_THRESHOLD (450) before resuming scans, preventing rapid relay oscillation.
 
-The wiring reference depicts the following components:
+Hardware & Pinout
 
-- Arduino Uno
-- Flame sensor module
-- L298N-style dual H-bridge motor-driver module
-- Four DC gear motors
-- Relay module
-- DC water pump
-- Servo motor
-- Battery packs / DC power sources
+• Microcontroller: Arduino Uno
+• Flame Sensor (A0): Analog IR flame detector
+• Motor Driver (D5, D6, D10, D11): Dual H-bridge controller driving four DC gear motors
+• Servo Motor (D9): Sensor/nozzle sweep actuator
+• Pump Relay (D7): Active-LOW relay module switching a DC water pump (initialized HIGH before OUTPUT mode to prevent boot-time relay chatter)
+• Power: Dedicated DC battery packs (motor/pump rail isolated from logic power)
+Verify component voltage ratings and physical pin labels before connecting power.
 
-**Important:** Confirm the exact model and voltage ratings of every component in your physical build before connecting power. The diagram is a wiring reference, not proof that every connection has been tested.
+Setup & Telemetry
 
-## Pin configuration
+1. Open prototype-program.ino in the Arduino IDE and select Arduino Uno.
+2. Verify circuit polarity and isolated power rails before uploading.
+3. Open the Serial Monitor at 9600 baud to view throttled (250 ms) state transitions and raw analog sensor readings.
 
-The following signal-pin assignments are taken from the current Arduino sketch.
+Current Limitations & Next Steps
 
-| Component / function | Arduino pin | Purpose |
-|---|---:|---|
-| Flame sensor | A0 | Reads the sensor's analog output |
-| Relay module | D7 | Switches the pump relay (active-LOW in the sketch) |
-| Servo motor | D9 | Controls the servo position |
-| Motor driver input 1 | D5 | Motor control |
-| Motor driver input 2 | D6 | Motor control |
-| Motor driver input 3 | D10 | Motor control |
-| Motor driver input 4 | D11 | Motor control |
+• Sensor Calibration: Threshold values (400 / 450) require empirical calibration across varying distances and ambient lighting conditions.
+• Heading Alignment: Adding a timed TURNING state to pivot the chassis toward the recorded servoPos angle before moving forward.
+• Distance & Obstacle Sensing: Integrating ultrasonic sensing to stop at a safe suppression distance rather than relying on a fixed 1000 ms drive duration.
+• Experimental Validation: Documenting response times, false-positive rates, and total bill-of-materials cost in PKR/USD.
 
-The diagram labels the flame-sensor signal as A0, relay signal as D7, and servo signal as D9. The motor-driver input assignments above come from the sketch. Check the physical wiring against the driver board's input labels before powering the system.
+Safety Notice
 
-## How the current sketch is intended to work
+This repository documents an educational prototype, not a certified firefighting system. Conduct all tests under supervision in controlled environments with isolated water and electrical pathways.
 
-1. The Arduino reads the flame sensor's analog value on A0.
-2. The sketch treats a reading below `400` as flame detection. This threshold is a placeholder and must be calibrated for the actual sensor, environment, and module.
-3. When no flame is detected, the motors are stopped, the relay is switched off, and the servo sweeps between approximately 60° and 120°.
-4. When a flame is detected, the sketch attempts to stop the servo, drives the motors forward for one second, activates the relay and pump for three seconds, then stops the motors.
+Author
 
-This is the behaviour programmed in the current sketch. It should not be interpreted as evidence of autonomous navigation, accurate fire localisation, safe approach distance, or successful fire extinguishment.
-
-## Repository contents
-
-- `prototype-program.ino` — Arduino sketch.
-- `wiring-diagram.webp` — wiring reference image.
-- `README.md` — project overview, pin assignments, and current implementation notes.
-
-## Uploading the sketch
-
-1. Install the Arduino IDE.
-2. Open `prototype-program.ino`.
-3. Select **Arduino Uno** under **Tools → Board**.
-4. Select the correct serial/COM port under **Tools → Port**.
-5. Verify the sketch and resolve any compilation errors.
-6. Upload only when the circuit has been checked and the electronics are powered appropriately.
-7. Open Serial Monitor at **9600 baud** to view the flame-sensor readings and startup message.
-
-## Known limitations and next steps
-
-The current sketch is an early implementation and needs further development and testing.
-
-- **Servo reattachment:** `stopServo()` calls `detach()`. The current code does not call `attach()` again, so the servo may not resume sweeping after the first flame-detection event. This needs to be corrected and tested.
-- **Blocking delays:** The use of `delay()` pauses the main loop during movement and pump activation, so the sensor is not continuously monitored during those periods.
-- **Fixed threshold:** The value `400` must be calibrated using recorded sensor readings under relevant conditions.
-- **Fixed movement:** The robot moves forward for a fixed duration; it does not calculate distance to a flame or navigate around obstacles.
-- **Detection logic:** Sensor readings can be affected by ambient light, flame distance, orientation, and sensor characteristics. More robust detection and false-positive testing are needed.
-- **System validation:** The complete motor, pump, relay, sensor, and servo integration still requires systematic testing.
-
-Future work may include correcting the servo state handling, replacing blocking delays with a non-blocking control loop, calibrating the sensor, adding safety interlocks, and documenting controlled test results.
-
-## Safety
-
-This is an educational prototype, not a certified firefighting device. Do not test it on an uncontrolled fire or in an occupied building. Keep water and electrical connections appropriately separated, use power supplies within component ratings, provide suitable protection for motors and the pump, and supervise all tests. A qualified person should review the power wiring before operation.
-
-## Research status
-
-The related research project, **“Design and Experimental Evaluation of a Low-Cost Robotic Fire-Suppression System for Retrofitting Existing Infrastructure in Pakistan,”** is in progress. Any performance figures, cost comparisons, or effectiveness claims should be presented only when supported by documented measurements and a reproducible test method.
-
-## Author
-
-Ahmed Ammar Azhar, ahmedammarazhar@gmail.com
-
+Ahmed Ammar Azhar — GitHub Profile
